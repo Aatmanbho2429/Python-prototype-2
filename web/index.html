@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Tile Design Similarity Search</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">◆</span>
+    <div>
+      <h1>Tile Design Similarity Search</h1>
+      <p class="brand-sub">Gabor + Gram-matrix ranking &middot; SIFT/RANSAC verification</p>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+
+  <section class="controls">
+    <div class="control-block">
+      <div class="control-label">1. Query image</div>
+      <button id="pickImageBtn" class="btn">Choose image&hellip;</button>
+      <div id="queryPreview" class="query-preview empty">
+        <span class="hint">No image selected</span>
+      </div>
+      <div id="queryPath" class="path-text"></div>
+    </div>
+
+    <div class="control-block">
+      <div class="control-label">2. Search folder</div>
+      <button id="pickFolderBtn" class="btn">Choose folder&hellip;</button>
+      <div id="folderPath" class="path-text muted">No folder selected</div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="recursiveChk" checked />
+        <span>Include subfolders</span>
+      </label>
+    </div>
+
+    <div class="control-block">
+      <div class="control-label">3. Run</div>
+      <button id="searchBtn" class="btn primary" disabled>Search</button>
+      <div id="progressWrap" class="progress-wrap hidden">
+        <div class="progress-label" id="progressLabel">&nbsp;</div>
+        <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+      </div>
+    </div>
+
+    <details class="advanced">
+      <summary>Advanced</summary>
+      <label class="checkbox-row">
+        <input type="checkbox" id="verifyAllChk" checked />
+        <span>Verify every candidate with SIFT/RANSAC (folders &le; 80 images always do this regardless)</span>
+      </label>
+      <div class="adv-row">
+        <label for="topK">Else, verify top</label>
+        <input type="number" id="topK" value="40" min="1" max="500" />
+        <span class="adv-hint">candidates only (faster on big folders)</span>
+      </div>
+      <div class="adv-row">
+        <label for="gaborWeight">Gabor weight</label>
+        <input type="range" id="gaborWeight" min="0" max="1" step="0.05" value="0.4" />
+        <span id="gaborWeightVal" class="adv-val mono">0.40</span>
+      </div>
+      <div class="adv-row">
+        <label for="gramWeight">Gram weight</label>
+        <input type="range" id="gramWeight" min="0" max="1" step="0.05" value="0.6" />
+        <span id="gramWeightVal" class="adv-val mono">0.60</span>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="cacheChk" checked />
+        <span>Cache descriptors in folder (.simsearch_cache.pkl)</span>
+      </label>
+    </details>
+  </section>
+
+  <section class="results-pane">
+    <div id="resultsSummary" class="results-summary"></div>
+    <details id="perfPanel" class="perf-panel hidden">
+      <summary>Performance — <span id="perfHeadline"></span></summary>
+      <div id="perfBody" class="perf-body mono"></div>
+    </details>
+    <div id="resultsGrid" class="results-grid"></div>
+    <div id="emptyState" class="empty-state">
+      <p>Pick a query image and a folder, then run a search.</p>
+      <p class="empty-sub">Stage 1 ranks every image by texture similarity. Stage 2 geometrically verifies the top candidates and shows exactly where the query sits inside them, if it does.</p>
+    </div>
+  </section>
+
+</main>
+
+<div id="detailModal" class="modal hidden">
+  <div class="modal-card">
+    <button id="modalClose" class="modal-close">&times;</button>
+    <div class="modal-body">
+      <div class="modal-col">
+        <div class="modal-label mono">QUERY</div>
+        <img id="modalQueryImg" class="modal-img" />
+      </div>
+      <div class="modal-col">
+        <div class="modal-label mono" id="modalCandLabel">CANDIDATE</div>
+        <div class="modal-cand-wrap">
+          <img id="modalCandImg" class="modal-img" />
+          <canvas id="modalCanvas" class="modal-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+    <div id="modalStats" class="modal-stats mono"></div>
+    <div class="modal-actions">
+      <button id="modalOpenFolder" class="btn">Show in folder</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

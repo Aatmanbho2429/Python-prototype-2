@@ -1,0 +1,5 @@
+pywebview>=6.0
+opencv-python>=4.8
+numpy
+torch
+torchvision
